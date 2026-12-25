@@ -3,34 +3,312 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mara's Fast Food</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
-header{background:#b51220;text-align:center;padding:30px 15px;border-bottom:5px solid #ffc928}
-h1{font-size:32px;margin:0;font-weight:900}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(120deg,#111,#8d1018);border-bottom:4px solid #ffc928}
+h1{font-size:30px;margin:0;font-weight:900}
 h1 span{color:#ffc928}
-header p{margin-bottom:0}
-main{max-width:750px;margin:auto;padding:20px}
+header p{margin:8px 0 0}
+main{max-width:850px;margin:auto;padding:15px}
 h2{color:#ffc928}
-.categoria{background:#222;padding:15px;margin:12px 0;border-radius:10px;border-left:4px solid #e5232e}
-footer{text-align:center;padding:25px;color:#ffc928}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+nav button{flex-shrink:0;background:#292929;color:white;border:1px solid #555;border-radius:20px;padding:11px 15px}
+nav button.active{background:#e5232e;border-color:#e5232e}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.product,.panel{background:#202020;border:1px solid #393939;border-radius:12px;padding:13px}
+.product h3{font-size:15px;margin:0 0 8px}
+.price{color:#ffc928;font-weight:bold;margin:10px 0}
+button{cursor:pointer}
+.add{width:100%;padding:11px;background:#e5232e;color:white;border:0;border-radius:8px;font-weight:bold}
+.extras{font-size:12px;color:#ddd;margin:8px 0}
+.extras label{display:block;padding:3px}
+section{margin-top:25px}
+.cartitem{padding:12px 0;border-bottom:1px solid #444;font-size:14px}
+.cartitem button{background:#333;color:white;border:0;border-radius:5px;padding:5px 9px;margin:3px}
+.total{font-size:19px;color:#ffc928;text-align:right;font-weight:bold;margin:12px 0}
+label{font-size:13px;color:#ddd}
+input,select,textarea{display:block;width:100%;padding:12px;margin:6px 0 13px;background:#303030;color:white;border:1px solid #555;border-radius:7px}
+.primary{width:100%;background:#e5232e;color:white;border:0;padding:14px;border-radius:8px;font-weight:bold;font-size:16px}
+.secondary{background:#444;color:white;border:0;padding:8px 12px;border-radius:6px}
+.small{font-size:12px;color:#aaa}
+#summary{white-space:pre-wrap;background:#292929;padding:12px;border-radius:8px;display:none}
+footer{text-align:center;color:#ffc928;padding:25px}
 </style>
 </head>
 <body>
 <header>
 <h1>MARA'S <span>FAST FOOD</span></h1>
-<p>O sabor que conquista!</p>
+<p>Peça suas delícias favoritas!</p>
 </header>
+
 <main>
-<h2>Bem-vindo ao nosso delivery!</h2>
-<p>Escolha suas delícias favoritas.</p>
-<div class="categoria"><h3>🍔 Lanches</h3><p>X-Burguer • X-Bacon • X-Tudo</p></div>
-<div class="categoria"><h3>🍕 Pizzas</h3><p>Calabresa • Portuguesa • Frango com Catupiry</p></div>
-<div class="categoria"><h3>🌭 Hot dogs</h3><p>Carne • Frango • Bacon • Especial</p></div>
-<div class="categoria"><h3>🥤 Bebidas</h3><p>Refrigerantes de 2 litros</p></div>
+<h2>Nosso cardápio</h2>
+<nav id="categories"></nav>
+<div id="products"></div>
+
+<section>
+<h2>🛒 Meu pedido</h2>
+<div class="panel">
+<div id="cart">Seu carrinho está vazio.</div>
+<div id="subtotal" class="total">Subtotal: R$ 0,00</div>
+</div>
+</section>
+
+<section>
+<h2>📍 Entrega</h2>
+<div class="panel">
+<label>Localidade</label>
+<select id="locality">
+<option value="">Selecione</option>
+<option value="6.50">Nova Aliança — R$ 6,50</option>
+<option value="10">Sítios — R$ 10,00</option>
+<option value="15">Nova Itapirema — R$ 15,00</option>
+<option value="15">Perobas — R$ 15,00</option>
+</select>
+<div id="delivery" class="small">Selecione sua localidade.</div>
+</div>
+</section>
+
+<section>
+<h2>📝 Dados do cliente</h2>
+<div class="panel">
+<label>Nome completo</label>
+<input id="customer" placeholder="Seu nome">
+<label>Telefone / WhatsApp</label>
+<input id="phone" placeholder="Seu telefone">
+<label>Rua / endereço</label>
+<input id="street" placeholder="Nome da rua">
+<label>Número</label>
+<input id="number" placeholder="Número">
+<label>Complemento</label>
+<input id="complement" placeholder="Casa, apartamento...">
+<label>Referência</label>
+<input id="reference" placeholder="Ponto de referência">
+<label>Forma de pagamento</label>
+<select id="payment">
+<option value="">Selecione</option>
+<option>Pix antecipado</option>
+<option>Dinheiro</option>
+<option>Cartão de crédito na entrega</option>
+<option>Cartão de débito na entrega</option>
+</select>
+<div id="changebox" style="display:none">
+<label>Troco para quanto?</label>
+<input id="change" type="number" min="0" step="0.01" placeholder="Ex.: 100">
+</div>
+<label>Observações do pedido</label>
+<textarea id="notes" rows="3" placeholder="Alguma observação?"></textarea>
+</div>
+</section>
+
+<section>
+<h2>Resumo do pedido</h2>
+<div class="panel">
+<div id="totals"></div>
+<button class="primary" onclick="reviewOrder()">REVISAR MEU PEDIDO</button>
+<div id="summary"></div>
+<p class="small">Esta versão ainda não transmite pedidos à loja. A conexão segura será ativada na próxima etapa.</p>
+</div>
+</section>
 </main>
-<footer>Mara's Fast Food — Peça e saboreie!</footer>
+<footer>Mara's Fast Food</footer>
+
+<script>
+const products = [
+["X-Burguer","Lanches",22],
+["Misto Calabresa","Lanches",23],
+["X-Salada","Lanches",24],
+["X-Egg","Lanches",24],
+["X-Salada Egg","Lanches",25],
+["X-Calabresa","Lanches",24],
+["X-Salada Calabresa","Lanches",25],
+["X-Bacon","Lanches",25],
+["X-Salada Bacon","Lanches",27],
+["X-Bacon Egg","Lanches",28],
+["X-Tudo","Lanches",30],
+["X-Tomate Seco","Lanches",27],
+["X-Cebola Caramelizada","Lanches",30],
+["X-da Casa","Lanches",30],
+["X-Tudo Especial","Lanches",33],
+["X-Tudão","Lanches",35],
+
+["Tradicional com Catupiry","Pizzas",50],
+["Calabresa com Catupiry","Pizzas",50],
+["Frango com Catupiry","Pizzas",50],
+["Mussarela","Pizzas",55],
+["Brócolis com Calabresa","Pizzas",55],
+["Brócolis com Bacon","Pizzas",55],
+["Frango com Bacon","Pizzas",55],
+["Tradicional com Calabresa","Pizzas",55],
+["Tomate Seco","Pizzas",60],
+["Frango com Cheddar","Pizzas",60],
+["Três Queijos","Pizzas",60],
+["Pepperoni","Pizzas",60],
+["Portuguesa","Pizzas",65],
+["Lombo","Pizzas",65],
+["Frango com Pepperoni","Pizzas",65],
+["Brócolis com Pepperoni","Pizzas",65],
+
+["Hot dog carne","Hot dogs",18],
+["Hot dog frango","Hot dogs",18],
+["Hot dog misto","Hot dogs",18],
+["Hot dog bacon","Hot dogs",22],
+["Hot dog calabresa","Hot dogs",22],
+["Hot dog pizza","Hot dogs",22],
+["Hot dog Especial","Hot dogs",30],
+
+["Guaraná Poty 2L","Bebidas",10],
+["Roller 2L","Bebidas",10],
+["Coca-Cola 2L","Bebidas",13]
+];
+
+const extras=[
+["Cheddar",5],["Catupiry",5],["Bacon",5],
+["Batata palha",5],["Mussarela",5],
+["Calabresa",5],["Ovo",3],
+["Hambúrguer",15],["Picles",5]
+];
+
+const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let category="Todos";
+let cart=[];
+
+function renderCategories(){
+ const nav=document.getElementById("categories");
+ nav.innerHTML="";
+ ["Todos","Lanches","Pizzas","Hot dogs","Bebidas"].forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c;
+  b.className=c===category?"active":"";
+  b.onclick=()=>{category=c;renderCategories();renderProducts()};
+  nav.appendChild(b);
+ });
+}
+
+function renderProducts(){
+ const box=document.getElementById("products");
+ box.innerHTML="";
+ products.forEach((p,index)=>{
+  if(category!=="Todos"&&category!==p[1])return;
+  const card=document.createElement("div");
+  card.className="product";
+  let extraHTML="";
+  if(p[1]==="Lanches"||p[1]==="Hot dogs"){
+   extraHTML='<div class="extras"><details><summary>Escolher adicionais</summary>';
+   extras.forEach((e,i)=>{
+    extraHTML+=`<label><input type="checkbox" class="extra-check" data-index="${i}" style="display:inline;width:auto;margin:4px"> ${e[0]} + ${money(e[1])}</label>`;
+   });
+   extraHTML+='</details></div>';
+  }
+  card.innerHTML=`<h3>${p[0]}</h3><div class="price">${money(p[2])}</div>${extraHTML}<button class="add">ADICIONAR</button>`;
+  card.querySelector(".add").onclick=()=>{
+   const selected=[];
+   card.querySelectorAll(".extra-check:checked").forEach(c=>selected.push(extras[Number(c.dataset.index)]));
+   addProduct(index,selected);
+   card.querySelectorAll(".extra-check").forEach(c=>c.checked=false);
+  };
+  box.appendChild(card);
+ });
+}
+
+function addProduct(index,selected){
+ const p=products[index];
+ const key=index+"-"+selected.map(e=>e[0]).sort().join(",");
+ const found=cart.find(i=>i.key===key);
+ if(found)found.qty++;
+ else cart.push({key,name:p[0],price:p[2],qty:1,extras:selected});
+ renderCart();
+}
+
+function updateQty(key,delta){
+ const item=cart.find(i=>i.key===key);
+ if(!item)return;
+ item.qty+=delta;
+ if(item.qty<=0)cart=cart.filter(i=>i.key!==key);
+ renderCart();
+}
+
+function subtotalValue(){
+ return cart.reduce((s,i)=>s+(i.price+i.extras.reduce((a,e)=>a+e[1],0))*i.qty,0);
+}
+
+function deliveryValue(){
+ const el=document.getElementById("locality");
+ return el.value?Number(el.value):0;
+}
+
+function renderCart(){
+ const box=document.getElementById("cart");
+ box.innerHTML="";
+ if(!cart.length)box.textContent="Seu carrinho está vazio.";
+ cart.forEach(i=>{
+  const line=document.createElement("div");
+  line.className="cartitem";
+  const extraText=i.extras.length?"<br>Adicionais: "+i.extras.map(e=>e[0]).join(", "):"";
+  line.innerHTML=`<strong>${i.name}</strong>${extraText}<br>${money(i.price+i.extras.reduce((a,e)=>a+e[1],0))} cada`;
+  const controls=document.createElement("div");
+  const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>updateQty(i.key,-1);
+  const qty=document.createElement("span");qty.textContent=" ${i.qty} ";
+  const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>updateQty(i.key,1);
+  controls.append(minus,qty,plus);
+  line.appendChild(controls);box.appendChild(line);
+ });
+ document.getElementById("subtotal").textContent="Subtotal: "+money(subtotalValue());
+ renderTotals();
+}
+
+function renderTotals(){
+ const fee=deliveryValue(),sub=subtotalValue();
+ document.getElementById("delivery").textContent=
+ document.getElementById("locality").value?"Taxa de entrega: "+money(fee):"Selecione sua localidade.";
+ document.getElementById("totals").innerHTML=
+ `<p>Subtotal: ${money(sub)}</p><p>Entrega: ${money(fee)}</p><div class="total">Total: ${money(sub+fee)}</div>`;
+}
+
+document.getElementById("locality").addEventListener("change",renderTotals);
+document.getElementById("payment").addEventListener("change",()=>{
+ document.getElementById("changebox").style.display=
+ document.getElementById("payment").value==="Dinheiro"?"block":"none";
+});
+
+function reviewOrder(){
+ if(!cart.length){alert("Adicione produtos ao carrinho.");return}
+ const fields=["customer","phone","street","number","locality","payment"];
+ for(const id of fields){
+  if(!document.getElementById(id).value.trim()){
+   alert("Preencha os dados do cliente, endereço, localidade e pagamento.");return;
+  }
+ }
+ let lines=cart.map(i=>{
+  let extra=i.extras.map(e=>e[0]+" ("+money(e[1])+")").join(", ");
+  return `${i.qty} x ${i.name} — ${money((i.price+i.extras.reduce((a,e)=>a+e[1],0))*i.qty)}${extra?" | "+extra:""}`;
+ }).join("\n");
+ const text=
+ "MARA'S FAST FOOD\n\n"+
+ "CLIENTE: "+document.getElementById("customer").value+"\n"+
+ "TELEFONE: "+document.getElementById("phone").value+"\n"+
+ "ENDEREÇO: "+document.getElementById("street").value+", "+document.getElementById("number").value+"\n"+
+ "COMPLEMENTO: "+document.getElementById("complement").value+"\n"+
+ "LOCALIDADE: "+document.getElementById("locality").selectedOptions[0].text+"\n"+
+ "REFERÊNCIA: "+document.getElementById("reference").value+"\n\n"+
+ "ITENS:\n"+lines+"\n\n"+
+ "PAGAMENTO: "+document.getElementById("payment").value+"\n"+
+ "TROCO: "+document.getElementById("change").value+"\n"+
+ "OBSERVAÇÕES: "+document.getElementById("notes").value+"\n\n"+
+ "SUBTOTAL: "+money(subtotalValue())+"\n"+
+ "ENTREGA: "+money(deliveryValue())+"\n"+
+ "TOTAL: "+money(subtotalValue()+deliveryValue())+"\n\n"+
+ "Prévia do pedido. Ainda não enviado à loja.";
+ const out=document.getElementById("summary");
+ out.style.display="block";
+ out.textContent=text;
+}
+renderCategories();
+renderProducts();
+renderCart();
+</script>
 </body>
 </html>
