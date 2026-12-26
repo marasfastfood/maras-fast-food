@@ -204,7 +204,13 @@ function renderProducts(){
    });
    extraHTML+='</details></div>';
   }
-  card.innerHTML=`<h3>${p[0]}</h3><div class="price">${money(p[2])}</div>${extraHTML}<button class="add">ADICIONAR</button>`;
+  card.innerHTML=`
+  <h3>${p[0]}</h3>
+  ${p[3] ? `<p style="font-size:13px;color:#ddd;line-height:1.5;">${p[3]}</p>` : ""}
+  <div class="price">${money(p[2])}</div>
+  ${extraHTML}
+  <button class="add">ADICIONAR</button>
+`;
   card.querySelector(".add").onclick=()=>{
    const selected=[];
    card.querySelectorAll(".extra-check:checked").forEach(c=>selected.push(extras[Number(c.dataset.index)]));
