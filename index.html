@@ -656,6 +656,16 @@ async function showCash() {
     element("p", "Administrador conectado: " + loggedUser.email, panel);
 
     const refreshButton = element("button", "ATUALIZAR PEDIDOS", panel);
+   const cashButton = element(
+  "button",
+  "FECHAMENTO DE CAIXA",
+  panel
+);
+
+cashButton.style.background = "#d4a000";
+cashButton.style.color = "#000";
+
+cashButton.onclick = showCash;
     refreshButton.onclick = showOrders;
 
     const logoutButton = element("button", "SAIR", panel);
