@@ -502,6 +502,7 @@ if (reviewButton) {
   document.body.appendChild(panel);
 
   let loggedUser = null;
+ let orderView = "andamento";
  setInterval(() => {
   if (loggedUser && panel.style.display !== "none") {
     showOrders();
@@ -593,6 +594,17 @@ if (reviewButton) {
       loggedUser = null;
       showLogin("Você saiu do painel.");
     };
+   const ongoingButton = element("button", "PEDIDOS EM ANDAMENTO", panel);
+ongoingButton.onclick = () => {
+  orderView = "andamento";
+  showOrders();
+};
+
+const historyButton = element("button", "HISTÓRICO DE PEDIDOS", panel);
+historyButton.onclick = () => {
+  orderView = "historico";
+  showOrders();
+};
 
     const list = element("div", "Carregando pedidos...", panel);
 
@@ -617,13 +629,20 @@ if (reviewButton) {
     }
 
     list.replaceChildren();
+   const visibleOrders = orders.filter(order => {
+  if (orderView === "historico") {
+    return ["Concluído", "Cancelado"].includes(order.status);
+  }
 
-    if (!orders.length) {
-      element("p", "Nenhum pedido recebido ainda.", list);
-      return;
+  return !["Concluído", "Cancelado"].includes(order.status);
+});
+
+    if (!visibleOrders.length) {
+  element("p", "Não há pedidos nesta categoria.", list);
+  return;
     }
 
-    orders.forEach(order => {
+    visibleOrders.forEach(order => {
       const card = element("div", undefined, list);
       card.className = order.status === "Recebido"
   ? "adminOrder newOrder"
