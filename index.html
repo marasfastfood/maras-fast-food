@@ -579,6 +579,107 @@ if (reviewButton) {
       }
     };
   }
+ async function showMonthly() {
+  panel.replaceChildren();
+
+  element("h2", "RELATÓRIO MENSAL", panel);
+  element("p", "Resumo financeiro da Mara’s Fast Food", panel);
+
+  const backButton = element("button", "VOLTAR AOS PEDIDOS", panel);
+  backButton.onclick = showOrders;
+
+  const monthInput = element("input", undefined, panel);
+  monthInput.type = "month";
+
+  const today = new Date();
+  monthInput.value =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0");
+
+  const searchButton = element("button", "CONSULTAR MÊS", panel);
+  const result = element("div", undefined, panel);
+
+  searchButton.onclick = async () => {
+    if (!monthInput.value) {
+      alert("Escolha um mês.");
+      return;
+    }
+
+    searchButton.disabled = true;
+    result.textContent = "Calculando relatório...";
+
+    const [year, month] = monthInput.value.split("-").map(Number);
+
+    const start = new Date(year, month - 1, 1);
+    const end = new Date(year, month, 1);
+
+    const { data: orders, error } = await db
+      .from("orders")
+      .select("total, status, payment_method, created_at")
+      .gte("created_at", start.toISOString())
+      .lt("created_at", end.toISOString());
+
+    searchButton.disabled = false;
+
+    if (error) {
+      result.textContent = "Erro: " + error.message;
+      return;
+    }
+
+    const completed = orders.filter(
+      order => order.status === "Concluído"
+    );
+
+    const canceled = orders.filter(
+      order => order.status === "Cancelado"
+    );
+
+    const total = completed.reduce(
+      (sum, order) => sum + Number(order.total || 0), 0
+    );
+
+    const canceledTotal = canceled.reduce(
+      (sum, order) => sum + Number(order.total || 0), 0
+    );
+
+    const currentMonth =
+      today.getFullYear() === year &&
+      today.getMonth() === month - 1;
+
+    const days = currentMonth
+      ? today.getDate()
+      : new Date(year, month, 0).getDate();
+
+    result.replaceChildren();
+
+    element("h3", "TOTAL VENDIDO: " + money(total), result);
+    element("p", "Pedidos concluídos: " + completed.length, result);
+
+    element("p",
+      "Média diária de vendas: " + money(total / days),
+      result
+    );
+
+    element("h3", "VENDAS POR PAGAMENTO", result);
+
+    [
+      "Pix antecipado",
+      "Dinheiro",
+      "Cartão de crédito na entrega",
+      "Cartão de débito na entrega"
+    ].forEach(method => {
+      const amount = completed
+        .filter(order => order.payment_method === method)
+        .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+      element("p", method + ": " + money(amount), result);
+    });
+
+    element("h3", "CANCELAMENTOS", result);
+    element("p", "Pedidos cancelados: " + canceled.length, result);
+    element("p", "Valor cancelado: " + money(canceledTotal), result);
+  };
+     }
 async function showCash() {
   panel.replaceChildren();
 
@@ -673,7 +774,16 @@ async function showCash() {
   "FECHAMENTO DE CAIXA",
   panel
 );
+const monthlyButton = element(
+  "button",
+  "RELATÓRIO MENSAL",
+  panel
+);
 
+monthlyButton.style.background = "#d4a000";
+monthlyButton.style.color = "#000";
+
+monthlyButton.onclick = showMonthly;
 cashButton.style.background = "#d4a000";
 cashButton.style.color = "#000";
 
