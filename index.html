@@ -579,7 +579,77 @@ if (reviewButton) {
       }
     };
   }
+async function showCash() {
+  panel.replaceChildren();
 
+  element("h2", "FECHAMENTO DE CAIXA", panel);
+  element("p", "Resumo das vendas de hoje", panel);
+
+  const backButton = element("button", "VOLTAR AOS PEDIDOS", panel);
+  backButton.onclick = showOrders;
+
+  const result = element("div", "Calculando...", panel);
+
+  const now = new Date();
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  const { data: orders, error } = await db
+    .from("orders")
+    .select("total, status, payment_method")
+    .gte("created_at", start.toISOString())
+    .lt("created_at", end.toISOString());
+
+  if (error) {
+    result.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  const completed = orders.filter(
+    order => order.status === "Concluído"
+  );
+
+  const canceled = orders.filter(
+    order => order.status === "Cancelado"
+  );
+
+  const total = completed.reduce(
+    (sum, order) => sum + Number(order.total || 0), 0
+  );
+
+  const canceledTotal = canceled.reduce(
+    (sum, order) => sum + Number(order.total || 0), 0
+  );
+
+  result.replaceChildren();
+
+  element("h3", "TOTAL DE VENDAS: " + money(total), result);
+  element("p", "Pedidos concluídos: " + completed.length, result);
+
+  element("h3", "VENDAS POR PAGAMENTO", result);
+
+  const methods = [
+    "Pix antecipado",
+    "Dinheiro",
+    "Cartão de crédito na entrega",
+    "Cartão de débito na entrega"
+  ];
+
+  methods.forEach(method => {
+    const amount = completed
+      .filter(order => order.payment_method === method)
+      .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+    element("p", method + ": " + money(amount), result);
+  });
+
+  element("h3", "PEDIDOS CANCELADOS", result);
+  element("p", "Quantidade: " + canceled.length, result);
+  element("p", "Valor dos cancelados: " + money(canceledTotal), result);
+}
   async function showOrders() {
     panel.replaceChildren();
     element("h2", "Pedidos da Mara’s", panel);
