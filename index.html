@@ -832,7 +832,15 @@ const monthlyButton = element(
   "RELATÓRIO MENSAL",
   panel
 );
+const productsButton = element(
+  "button",
+  "GERENCIAR PRODUTOS",
+  panel
+);
 
+productsButton.style.background = "#d4a000";
+productsButton.style.color = "#000";
+productsButton.onclick = showProducts;
 monthlyButton.style.background = "#d4a000";
 monthlyButton.style.color = "#000";
 
@@ -1199,6 +1207,179 @@ p[4] = produto ? produto.active : true;
   renderProducts();
 })();
 </script>
+ 
+<script>
+async function showProducts() {
+  currentAdminView = "products";
+  panel.replaceChildren();
+
+  element("h2", "GERENCIAR PRODUTOS", panel);
+  element("p", "Edite os produtos da Mara's Fast Food.", panel);
+
+  const backButton = element("button", "VOLTAR AOS PEDIDOS", panel);
+  backButton.onclick = showOrders;
+
+  const message = element("p", "", panel);
+  const list = element("div", "Carregando produtos...", panel);
+
+  async function loadProducts() {
+    const { data, error } = await db
+      .from("products")
+      .select("id, name, category, price, description, active")
+      .order("category")
+      .order("name");
+
+    if (error) {
+      list.textContent = "Erro ao carregar: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    data.forEach(product => {
+      const card = element("div", undefined, list);
+      card.className = "adminOrder";
+      card.style.padding = "12px";
+      card.style.marginBottom = "12px";
+
+      const name = document.createElement("input");
+      name.value = product.name;
+      name.placeholder = "Nome do produto";
+      card.appendChild(name);
+
+      const category = document.createElement("select");
+      ["Lanches", "Pizzas", "Hot dogs", "Bebidas"].forEach(cat => {
+        const option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+        option.selected = cat === product.category;
+        category.appendChild(option);
+      });
+      card.appendChild(category);
+
+      const price = document.createElement("input");
+      price.type = "number";
+      price.step = "0.01";
+      price.min = "0";
+      price.value = product.price;
+      price.placeholder = "Preço";
+      card.appendChild(price);
+
+      const description = document.createElement("textarea");
+      description.value = product.description || "";
+      description.placeholder = "Ingredientes e descrição";
+      description.rows = 3;
+      card.appendChild(description);
+
+      const available = document.createElement("input");
+      available.type = "checkbox";
+      available.checked = product.active !== false;
+
+      const availableLabel = document.createElement("label");
+      availableLabel.appendChild(available);
+      availableLabel.appendChild(
+        document.createTextNode(" Produto disponível")
+      );
+      card.appendChild(availableLabel);
+
+      const save = element("button", "SALVAR ALTERAÇÕES", card);
+
+      save.onclick = async () => {
+        if (!name.value.trim() || Number(price.value) < 0 || price.value === "") {
+          alert("Confira o nome e o preço do produto.");
+          return;
+        }
+
+        save.disabled = true;
+
+        const { error } = await db
+          .from("products")
+          .update({
+            name: name.value.trim(),
+            category: category.value,
+            price: Number(price.value),
+            description: description.value.trim(),
+            active: available.checked
+          })
+          .eq("id", product.id);
+
+        if (error) {
+          alert("Erro ao salvar: " + error.message);
+          save.disabled = false;
+          return;
+        }
+
+        alert("Produto atualizado com sucesso!");
+        await loadProducts();
+      };
+    });
+  }
+
+  const formTitle = element("h3", "CADASTRAR NOVO PRODUTO", panel);
+
+  const newName = document.createElement("input");
+  newName.placeholder = "Nome do novo produto";
+  panel.appendChild(newName);
+
+  const newCategory = document.createElement("select");
+  ["Lanches", "Pizzas", "Hot dogs", "Bebidas"].forEach(cat => {
+    const option = document.createElement("option");
+    option.value = cat;
+    option.textContent = cat;
+    newCategory.appendChild(option);
+  });
+  panel.appendChild(newCategory);
+
+  const newPrice = document.createElement("input");
+  newPrice.type = "number";
+  newPrice.step = "0.01";
+  newPrice.min = "0";
+  newPrice.placeholder = "Preço";
+  panel.appendChild(newPrice);
+
+  const newDescription = document.createElement("textarea");
+  newDescription.placeholder = "Ingredientes e descrição";
+  newDescription.rows = 3;
+  panel.appendChild(newDescription);
+
+  const addButton = element("button", "CADASTRAR PRODUTO", panel);
+
+  addButton.onclick = async () => {
+    if (!newName.value.trim() || newPrice.value === "" || Number(newPrice.value) < 0) {
+      alert("Preencha o nome e o preço corretamente.");
+      return;
+    }
+
+    addButton.disabled = true;
+
+    const { error } = await db.from("products").insert({
+      name: newName.value.trim(),
+      category: newCategory.value,
+      price: Number(newPrice.value),
+      description: newDescription.value.trim(),
+      active: true
+    });
+
+    if (error) {
+      alert("Erro ao cadastrar: " + error.message);
+      addButton.disabled = false;
+      return;
+    }
+
+    alert("Novo produto cadastrado!");
+    newName.value = "";
+    newPrice.value = "";
+    newDescription.value = "";
+    addButton.disabled = false;
+    await loadProducts();
+  };
+
+  await loadProducts();
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
