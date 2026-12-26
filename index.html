@@ -1174,6 +1174,25 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 });
 </script>
+ <script>
+(async function() {
+  const { data, error } = await window.supabaseClient
+    .from("products")
+    .select("name, description");
+
+  if (error) {
+    console.error("Erro ao carregar ingredientes:", error);
+    return;
+  }
+
+  products.forEach(p => {
+    const produto = data.find(item => item.name === p[0]);
+    p[3] = produto ? produto.description || "" : "";
+  });
+
+  renderProducts();
+})();
+</script>
 </body>
 </html>
 
