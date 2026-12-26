@@ -582,73 +582,85 @@ if (reviewButton) {
 async function showCash() {
   panel.replaceChildren();
 
-  element("h2", "FECHAMENTO DE CAIXA", panel);
-  element("p", "Resumo das vendas de hoje", panel);
+  element("h2", "RELATÓRIO DE VENDAS", panel);
+  element("p", "Escolha a data para consultar o caixa.", panel);
 
   const backButton = element("button", "VOLTAR AOS PEDIDOS", panel);
   backButton.onclick = showOrders;
 
-  const result = element("div", "Calculando...", panel);
+  const dateInput = element("input", undefined, panel);
+  dateInput.type = "date";
+  dateInput.value = new Date().toLocaleDateString("en-CA");
 
-  const now = new Date();
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
+  const searchButton = element("button", "CONSULTAR DATA", panel);
+  const result = element("div", undefined, panel);
 
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
+  searchButton.onclick = async () => {
+    if (!dateInput.value) {
+      alert("Escolha uma data.");
+      return;
+    }
 
-  const { data: orders, error } = await db
-    .from("orders")
-    .select("total, status, payment_method")
-    .gte("created_at", start.toISOString())
-    .lt("created_at", end.toISOString());
+    result.textContent = "Consultando...";
+    searchButton.disabled = true;
 
-  if (error) {
-    result.textContent = "Erro: " + error.message;
-    return;
-  }
+    const start = new Date(dateInput.value + "T00:00:00");
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
 
-  const completed = orders.filter(
-    order => order.status === "Concluído"
-  );
+    const { data: orders, error } = await db
+      .from("orders")
+      .select("total, status, payment_method")
+      .gte("created_at", start.toISOString())
+      .lt("created_at", end.toISOString());
 
-  const canceled = orders.filter(
-    order => order.status === "Cancelado"
-  );
+    searchButton.disabled = false;
 
-  const total = completed.reduce(
-    (sum, order) => sum + Number(order.total || 0), 0
-  );
+    if (error) {
+      result.textContent = "Erro: " + error.message;
+      return;
+    }
 
-  const canceledTotal = canceled.reduce(
-    (sum, order) => sum + Number(order.total || 0), 0
-  );
+    const completed = orders.filter(
+      order => order.status === "Concluído"
+    );
 
-  result.replaceChildren();
+    const canceled = orders.filter(
+      order => order.status === "Cancelado"
+    );
 
-  element("h3", "TOTAL DE VENDAS: " + money(total), result);
-  element("p", "Pedidos concluídos: " + completed.length, result);
+    const total = completed.reduce(
+      (sum, order) => sum + Number(order.total || 0), 0
+    );
 
-  element("h3", "VENDAS POR PAGAMENTO", result);
+    const canceledTotal = canceled.reduce(
+      (sum, order) => sum + Number(order.total || 0), 0
+    );
 
-  const methods = [
-    "Pix antecipado",
-    "Dinheiro",
-    "Cartão de crédito na entrega",
-    "Cartão de débito na entrega"
-  ];
+    result.replaceChildren();
 
-  methods.forEach(method => {
-    const amount = completed
-      .filter(order => order.payment_method === method)
-      .reduce((sum, order) => sum + Number(order.total || 0), 0);
+    element("h3", "TOTAL VENDIDO: " + money(total), result);
+    element("p", "Pedidos concluídos: " + completed.length, result);
 
-    element("p", method + ": " + money(amount), result);
-  });
+    element("h3", "FORMAS DE PAGAMENTO", result);
 
-  element("h3", "PEDIDOS CANCELADOS", result);
-  element("p", "Quantidade: " + canceled.length, result);
-  element("p", "Valor dos cancelados: " + money(canceledTotal), result);
+    [
+      "Pix antecipado",
+      "Dinheiro",
+      "Cartão de crédito na entrega",
+      "Cartão de débito na entrega"
+    ].forEach(method => {
+      const amount = completed
+        .filter(order => order.payment_method === method)
+        .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+      element("p", method + ": " + money(amount), result);
+    });
+
+    element("h3", "CANCELAMENTOS", result);
+    element("p", "Pedidos cancelados: " + canceled.length, result);
+    element("p", "Valor cancelado: " + money(canceledTotal), result);
+  };
 }
   async function showOrders() {
     panel.replaceChildren();
