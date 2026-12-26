@@ -915,10 +915,10 @@ printButton.onclick = () => {
 
   const items = (order.order_items || []).map(item => `
   <div style="margin:12px 0; padding:8px 0; border-bottom:1px dashed #000;">
-    <p style="font-size:19px; font-weight:bold; margin:4px 0;">
+    <p style="font-size:16px; font-weight:bold; margin:4px 0;">
       ${item.quantity}x ${safe(item.product_name)}
     </p>
-    <p style="font-size:15px; margin:4px 0;">
+    <p style="font-size:13px; margin:4px 0;">
       Valor: ${money(Number(item.unit_price) * item.quantity)}
     </p>
     ${(item.order_item_addons || []).map(addon => `
