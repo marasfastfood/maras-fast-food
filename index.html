@@ -502,6 +502,11 @@ if (reviewButton) {
   document.body.appendChild(panel);
 
   let loggedUser = null;
+ setInterval(() => {
+  if (loggedUser && panel.style.display !== "none") {
+    showOrders();
+  }
+}, 15000);
 
   function element(tag, text, parent) {
     const el = document.createElement(tag);
