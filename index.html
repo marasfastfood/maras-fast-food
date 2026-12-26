@@ -723,6 +723,37 @@ window.open(
       });
 
       const saveButton = element("button", "SALVAR STATUS", card);
+     const cancelButton = element(
+  "button",
+  "CANCELAR PEDIDO",
+  card
+);
+
+cancelButton.style.background = "#990000";
+
+cancelButton.onclick = async () => {
+  const confirmCancel = window.confirm(
+    "Tem certeza que deseja cancelar este pedido?"
+  );
+
+  if (!confirmCancel) return;
+
+  cancelButton.disabled = true;
+
+  const { error } = await db
+    .from("orders")
+    .update({ status: "Cancelado" })
+    .eq("id", order.id);
+
+  if (error) {
+    alert("Erro ao cancelar: " + error.message);
+    cancelButton.disabled = false;
+    return;
+  }
+
+  alert("Pedido cancelado com sucesso!");
+  showOrders();
+};
       saveButton.onclick = async () => {
         saveButton.disabled = true;
         const { error: updateError } = await db
