@@ -651,6 +651,26 @@ historyButton.onclick = () => {
       element("h3", "Pedido recebido", card);
       element("p", "Cliente: " + order.customer_name, card);
       element("p", "Telefone: " + order.phone, card);
+     const whatsappButton = element(
+  "button",
+  "CHAMAR CLIENTE NO WHATSAPP",
+  card
+);
+
+whatsappButton.onclick = () => {
+  const phone = String(order.phone || "").replace(/\D/g, "");
+  const number = phone.startsWith("55") ? phone : "55" + phone;
+
+  if (phone.length < 10) {
+    alert("Telefone do cliente inválido.");
+    return;
+  }
+
+  window.open(
+    "https://wa.me/" + number,
+    "_blank"
+  );
+};
       element("p", "Endereço: " + order.street + ", " +
         order.address_number, card);
       element("p", "Complemento: " + (order.complement || "-"), card);
