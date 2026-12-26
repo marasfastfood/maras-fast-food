@@ -1003,8 +1003,13 @@ printButton.onclick = () => {
       <div class="line"></div>
       <p style="font-size:12px;"><strong>CLIENTE: ${safe(order.customer_name)}</strong></p>
       <p>Telefone: ${safe(order.phone)}</p>
-      <p>Endereço: ${safe(order.street)}, ${safe(order.address_number)}</p>
-      <p>Bairro: ${safe(order.locality)}</p>
+      ${order.locality === "Retirada no local"
+  ? `<p style="font-size:18px;text-align:center;font-weight:bold;">
+       *** RETIRADA NO LOCAL ***
+     </p>`
+  : `<p>Endereço: ${safe(order.street)}, ${safe(order.address_number)}</p>
+     <p>Bairro: ${safe(order.locality)}</p>`
+}
       <p>Pagamento: ${safe(order.payment_method)}</p>
       <div class="line"></div>
       <h3 style="font-size:12px; text-align:center;">** ITENS DO PEDIDO **</h3>
@@ -1026,11 +1031,22 @@ TOTAL: ${money(order.total)}
   printWindow.focus();
   printWindow.print();
 };
-      element("p", "Endereço: " + order.street + ", " +
-        order.address_number, card);
-      element("p", "Complemento: " + (order.complement || "-"), card);
-      element("p", "Localidade: " + order.locality, card);
-      element("p", "Referência: " + (order.reference || "-"), card);
+      if (order.locality === "Retirada no local") {
+  const pickup = element(
+    "h3",
+    "🛍️ RETIRADA NO LOCAL",
+    card
+  );
+  pickup.style.color = "#ffcc00";
+  pickup.style.textAlign = "center";
+  pickup.style.fontSize = "22px";
+} else {
+  element("p", "Endereço: " + order.street + ", " +
+    order.address_number, card);
+  element("p", "Complemento: " + (order.complement || "-"), card);
+  element("p", "Localidade: " + order.locality, card);
+  element("p", "Referência: " + (order.reference || "-"), card);
+}
 
       element("h4", "Produtos:", card);
 
