@@ -947,23 +947,23 @@ printButton.onclick = () => {
     <body>
       <div class="center">
         <h2 style="font-size:20px;">MARA'S FAST FOOD</h2>
-<h3 style="font-size:18px;">COMANDA DE COZINHA</h3>
+<h3 style="font-size:14px;">COMANDA DE COZINHA</h3>
 <p><strong>PEDIDO Nº ${safe(String(order.id).slice(0,8).toUpperCase())}</strong></p>
 <p>${safe(new Date(order.created_at).toLocaleString("pt-BR"))}</p>
       </div>
       <div class="line"></div>
-      <p style="font-size:16px;"><strong>CLIENTE: ${safe(order.customer_name)}</strong></p>
+      <p style="font-size:12px;"><strong>CLIENTE: ${safe(order.customer_name)}</strong></p>
       <p>Telefone: ${safe(order.phone)}</p>
       <p>Endereço: ${safe(order.street)}, ${safe(order.address_number)}</p>
       <p>Bairro: ${safe(order.locality)}</p>
       <p>Pagamento: ${safe(order.payment_method)}</p>
       <div class="line"></div>
-      <h3 style="font-size:16px; text-align:center;">*** ITENS DO PEDIDO ***</h3>
+      <h3 style="font-size:12px; text-align:center;">** ITENS DO PEDIDO **</h3>
       ${items}
       <div class="line"></div>
       <p>Subtotal: ${money(order.subtotal)}</p>
       <p>Entrega: ${money(order.delivery_fee)}</p>
-      <h2 style="font-size:20px; text-align:center;">
+      <h2 style="font-size:16px; text-align:center;">
 TOTAL: ${money(order.total)}
 </h2>
       <p>Observações: ${safe(order.notes)}</p>
