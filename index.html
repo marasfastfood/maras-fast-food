@@ -310,5 +310,16 @@ renderCategories();
 renderProducts();
 renderCart();
 </script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://pektoimwhjaluenonehz.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_H_m4Gre71-7qoLfxbsLvvA_lLFWg4VM";
+
+window.supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+ </script>
 </body>
 </html>
