@@ -666,10 +666,15 @@ whatsappButton.onclick = () => {
     return;
   }
 
-  window.open(
-    "https://wa.me/" + number,
-    "_blank"
-  );
+  const message = encodeURIComponent(
+  "Olá, " + order.customer_name +
+  "! Aqui é da Mara’s Fast Food. Recebemos seu pedido e já estamos preparando. Obrigado pela preferência!"
+);
+
+window.open(
+  "https://wa.me/" + number + "?text=" + message,
+  "_blank"
+);
 };
       element("p", "Endereço: " + order.street + ", " +
         order.address_number, card);
