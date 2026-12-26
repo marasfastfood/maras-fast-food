@@ -503,10 +503,15 @@ if (reviewButton) {
 
   let loggedUser = null;
  let orderView = "andamento";
+ let currentAdminView = "orders";
  setInterval(() => {
-  if (loggedUser && panel.style.display !== "none") {
-    showOrders();
-  }
+  if (
+  loggedUser &&
+  panel.style.display !== "none" &&
+  currentAdminView === "orders"
+) {
+  showOrders();
+}
 }, 15000);
 
   function element(tag, text, parent) {
@@ -580,6 +585,7 @@ if (reviewButton) {
     };
   }
  async function showMonthly() {
+  currentAdminView = "monthly";
   panel.replaceChildren();
 
   element("h2", "RELATÓRIO MENSAL", panel);
@@ -681,6 +687,7 @@ if (reviewButton) {
   };
      }
 async function showCash() {
+ currentAdminView = "cash";
   panel.replaceChildren();
 
   element("h2", "RELATÓRIO DE VENDAS", panel);
@@ -764,6 +771,7 @@ async function showCash() {
   };
 }
   async function showOrders() {
+   currentAdminView = "orders";
     panel.replaceChildren();
     element("h2", "Pedidos da Mara’s", panel);
     element("p", "Administrador conectado: " + loggedUser.email, panel);
