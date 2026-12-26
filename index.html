@@ -620,7 +620,9 @@ if (reviewButton) {
 
     orders.forEach(order => {
       const card = element("div", undefined, list);
-      card.className = "adminOrder";
+      card.className = order.status === "Recebido"
+  ? "adminOrder newOrder"
+  : "adminOrder";
 
       element("h3", "Pedido recebido", card);
       element("p", "Cliente: " + order.customer_name, card);
