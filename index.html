@@ -885,6 +885,93 @@ window.open(
   "https://wa.me/" + number + "?text=" + message,
   "_blank"
 );
+};const printButton = element(
+  "button",
+  "IMPRIMIR COMANDA",
+  card
+);
+
+printButton.style.background = "#d4a000";
+printButton.style.color = "#000";
+
+printButton.onclick = () => {
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Permita a abertura de janelas para imprimir.");
+    return;
+  }
+
+  const safe = value => String(value || "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+
+  const items = (order.order_items || []).map(item => `
+    <p>
+      <strong>${item.quantity}x ${safe(item.product_name)}</strong><br>
+      ${money(Number(item.unit_price) * item.quantity)}
+    </p>
+    ${(item.order_item_addons || []).map(addon => `
+      <p>+ ${addon.quantity}x ${safe(addon.addon_name)}</p>
+    `).join("")}
+    ${item.notes ? `<p>Obs: ${safe(item.notes)}</p>` : ""}
+  `).join("");
+
+  printWindow.document.write(`
+    <html>
+    <head>
+      <title>Comanda Mara's</title>
+      <style>
+        body {
+          font-family: monospace;
+          width: 58mm;
+          margin: 0 auto;
+          padding: 3mm;
+          font-size: 12px;
+        }
+        h2, h3, p { margin: 5px 0; }
+        .center { text-align: center; }
+        .line {
+          border-top: 1px dashed #000;
+          margin: 8px 0;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="center">
+        <h2>MARA'S FAST FOOD</h2>
+        <h3>COMANDA</h3>
+      </div>
+      <div class="line"></div>
+      <p>Cliente: ${safe(order.customer_name)}</p>
+      <p>Telefone: ${safe(order.phone)}</p>
+      <p>Endereço: ${safe(order.street)}, ${safe(order.address_number)}</p>
+      <p>Bairro: ${safe(order.locality)}</p>
+      <p>Pagamento: ${safe(order.payment_method)}</p>
+      <div class="line"></div>
+      <h3>ITENS DO PEDIDO</h3>
+      ${items}
+      <div class="line"></div>
+      <p>Subtotal: ${money(order.subtotal)}</p>
+      <p>Entrega: ${money(order.delivery_fee)}</p>
+      <h3>TOTAL: ${money(order.total)}</h3>
+      <p>Observações: ${safe(order.notes)}</p>
+      <div class="line"></div>
+      <p class="center">Obrigado pela preferência!</p>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
 };
       element("p", "Endereço: " + order.street + ", " +
         order.address_number, card);
