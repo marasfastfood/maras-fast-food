@@ -237,8 +237,15 @@ function subtotalValue(){
 }
 
 function deliveryValue(){
- const el=document.getElementById("locality");
- return el.value?Number(el.value):0;
+ const el = document.getElementById("locality");
+
+ if (!el.value || el.value === "RETIRADA") {
+   return 0;
+ }
+
+ const valor = Number(el.value);
+
+ return Number.isFinite(valor) ? valor : 0;
 }
 
 function renderCart(){
