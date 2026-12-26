@@ -821,7 +821,7 @@ historyButton.onclick = () => {
     const { data: orders, error } = await db
       .from("orders")
       .select(`
-        id, customer_name, phone, street, address_number,
+        id, order_number, customer_name, phone, street, address_number,
         complement, locality, reference, payment_method,
         change_for, notes, delivery_fee, subtotal, total,
         status, created_at,
@@ -952,7 +952,9 @@ printButton.onclick = () => {
       <div class="center">
         <h2 style="font-size:20px;">MARA'S FAST FOOD</h2>
 <h3 style="font-size:14px;">COMANDA DE COZINHA</h3>
-<p><strong>PEDIDO Nº ${safe(String(order.id).slice(0,8).toUpperCase())}</strong></p>
+<p style="font-size:18px; text-align:center;">
+<strong>PEDIDO Nº ${String(order.order_number).padStart(3, "0")}</strong>
+</p>
 <p>${safe(new Date(order.created_at).toLocaleString("pt-BR"))}</p>
       </div>
       <div class="line"></div>
