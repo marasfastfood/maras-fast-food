@@ -857,6 +857,15 @@ historyButton.onclick = () => {
       card.className = order.status === "Recebido"
   ? "adminOrder newOrder"
   : "adminOrder";
+     const orderNumber = element(
+  "h2",
+  "PEDIDO Nº " + String(order.order_number).padStart(3, "0"),
+  card
+);
+
+orderNumber.style.color = "#ffcc00";
+orderNumber.style.fontSize = "24px";
+orderNumber.style.marginBottom = "10px";
 
       element("h3", "Pedido recebido", card);
       element("p", "Cliente: " + order.customer_name, card);
