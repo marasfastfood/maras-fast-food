@@ -274,25 +274,49 @@ document.getElementById("payment").addEventListener("change",()=>{
  document.getElementById("payment").value==="Dinheiro"?"block":"none";
 });
 
+
 function reviewOrder(){
- if(!cart.length){alert("Adicione produtos ao carrinho.");return}
- const fields=["customer","phone","street","number","locality","payment"];
+ if(!cart.length){
+  alert("Adicione produtos ao carrinho.");
+  return;
+ }
+
+ const retirada =
+  document.getElementById("locality").value === "RETIRADA";
+
+ const fields = ["customer","phone","locality","payment"];
+
+ if(!retirada){
+  fields.push("street","number");
+ }
+
  for(const id of fields){
   if(!document.getElementById(id).value.trim()){
-   alert("Preencha os dados do cliente, endereço, localidade e pagamento.");return;
+   alert(retirada
+    ? "Preencha nome, telefone e pagamento."
+    : "Preencha os dados do cliente, endereço, localidade e pagamento."
+   );
+   return;
   }
  }
+
  let lines=cart.map(i=>{
   let extra=i.extras.map(e=>e[0]+" ("+money(e[1])+")").join(", ");
   return `${i.qty} x ${i.name} — ${money((i.price+i.extras.reduce((a,e)=>a+e[1],0))*i.qty)}${extra?" | "+extra:""}`;
  }).join("\n");
+
  const text=
  "MARA'S FAST FOOD\n\n"+
  "CLIENTE: "+document.getElementById("customer").value+"\n"+
  "TELEFONE: "+document.getElementById("phone").value+"\n"+
- "ENDEREÇO: "+document.getElementById("street").value+", "+document.getElementById("number").value+"\n"+
- "COMPLEMENTO: "+document.getElementById("complement").value+"\n"+
- "LOCALIDADE: "+document.getElementById("locality").selectedOptions[0].text+"\n"+
+ (retirada
+  ? "MODALIDADE: RETIRADA NO LOCAL\n"
+  : "ENDEREÇO: "+document.getElementById("street").value+", "+document.getElementById("number").value+"\n"+
+    "COMPLEMENTO: "+document.getElementById("complement").value+"\n"
+ )+
+ (retirada ? "" :
+  "LOCALIDADE: "+document.getElementById("locality").selectedOptions[0].text+"\n"
+ )+
  "REFERÊNCIA: "+document.getElementById("reference").value+"\n\n"+
  "ITENS:\n"+lines+"\n\n"+
  "PAGAMENTO: "+document.getElementById("payment").value+"\n"+
@@ -302,10 +326,12 @@ function reviewOrder(){
  "ENTREGA: "+money(deliveryValue())+"\n"+
  "TOTAL: "+money(subtotalValue()+deliveryValue())+"\n\n"+
  "Prévia do pedido. Ainda não enviado à loja.";
+
  const out=document.getElementById("summary");
  out.style.display="block";
  out.textContent=text;
 }
+
 renderCategories();
 renderProducts();
 renderCart();
