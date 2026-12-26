@@ -1119,6 +1119,32 @@ cancelButton.onclick = async () => {
   showLogin();
 })();
 </script>
+
+ <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const locality = document.getElementById("locality");
+  const delivery = document.getElementById("delivery");
+
+  function corrigirEntrega() {
+    if (!locality || !delivery) return;
+
+    let valor = locality.value;
+
+    if (valor === "RETIRADA" || valor === "") {
+      delivery.textContent = "Taxa de entrega: R$ 0,00";
+    } else {
+      delivery.textContent =
+        "Taxa de entrega: R$ " +
+        Number(valor).toFixed(2).replace(".", ",");
+    }
+  }
+
+  if (locality) {
+    locality.addEventListener("change", corrigirEntrega);
+    corrigirEntrega();
+  }
+});
+</script>
 </body>
 </html>
 
