@@ -445,6 +445,249 @@ if (reviewButton) {
   reviewButton.insertAdjacentElement("afterend", sendButton);
 }
 </script>
+<script>
+(function () {
+  const db = window.supabaseClient;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #adminPanel {
+      display:none;
+      background:#181818;
+      color:white;
+      padding:18px;
+      margin:20px 0;
+      border:2px solid #e32636;
+      border-radius:12px;
+    }
+    #adminPanel input, #adminPanel select {
+      width:100%;
+      padding:12px;
+      margin:7px 0;
+      box-sizing:border-box;
+      border-radius:6px;
+    }
+    #adminPanel button, #adminOpen {
+      background:#e32636;
+      color:white;
+      border:0;
+      padding:12px;
+      margin:6px 0;
+      border-radius:7px;
+      font-weight:bold;
+    }
+    .adminOrder {
+      background:#292929;
+      padding:12px;
+      margin:12px 0;
+      border-radius:8px;
+      overflow-wrap:anywhere;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const openButton = document.createElement("button");
+  openButton.id = "adminOpen";
+  openButton.textContent = "PAINEL ADMINISTRATIVO";
+  document.body.appendChild(openButton);
+
+  const panel = document.createElement("section");
+  panel.id = "adminPanel";
+  document.body.appendChild(panel);
+
+  let loggedUser = null;
+
+  function element(tag, text, parent) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  function money(value) {
+    return Number(value || 0).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+  }
+
+  openButton.onclick = () => {
+    panel.style.display =
+      panel.style.display === "none" ? "block" : "none";
+    panel.scrollIntoView({ behavior: "smooth" });
+  };
+
+  function showLogin(message) {
+    panel.replaceChildren();
+    element("h2", "Acesso administrativo", panel);
+
+    if (message) element("p", message, panel);
+
+    const email = element("input", undefined, panel);
+    email.type = "email";
+    email.placeholder = "E-mail do administrador";
+
+    const password = element("input", undefined, panel);
+    password.type = "password";
+    password.placeholder = "Sua senha";
+
+    const loginButton = element("button", "ENTRAR", panel);
+    loginButton.onclick = async () => {
+      loginButton.disabled = true;
+      loginButton.textContent = "ENTRANDO...";
+
+      try {
+        const { data, error } =
+          await db.auth.signInWithPassword({
+            email: email.value.trim(),
+            password: password.value
+          });
+
+        if (error) throw error;
+
+        const user = data.user;
+        const { data: admin, error: adminError } = await db
+          .from("admin_users")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        if (!admin) {
+          await db.auth.signOut();
+          throw new Error("Este usuário não tem autorização de administrador.");
+        }
+
+        loggedUser = user;
+        await showOrders();
+
+      } catch (error) {
+        showLogin("Erro: " + error.message);
+      }
+    };
+  }
+
+  async function showOrders() {
+    panel.replaceChildren();
+    element("h2", "Pedidos da Mara’s", panel);
+    element("p", "Administrador conectado: " + loggedUser.email, panel);
+
+    const refreshButton = element("button", "ATUALIZAR PEDIDOS", panel);
+    refreshButton.onclick = showOrders;
+
+    const logoutButton = element("button", "SAIR", panel);
+    logoutButton.onclick = async () => {
+      await db.auth.signOut();
+      loggedUser = null;
+      showLogin("Você saiu do painel.");
+    };
+
+    const list = element("div", "Carregando pedidos...", panel);
+
+    const { data: orders, error } = await db
+      .from("orders")
+      .select(`
+        id, customer_name, phone, street, address_number,
+        complement, locality, reference, payment_method,
+        change_for, notes, delivery_fee, subtotal, total,
+        status, created_at,
+        order_items (
+          id, product_name, quantity, unit_price, notes,
+          order_item_addons (addon_name, quantity, unit_price)
+        )
+      `)
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      list.textContent = "Erro ao carregar pedidos: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    if (!orders.length) {
+      element("p", "Nenhum pedido recebido ainda.", list);
+      return;
+    }
+
+    orders.forEach(order => {
+      const card = element("div", undefined, list);
+      card.className = "adminOrder";
+
+      element("h3", "Pedido recebido", card);
+      element("p", "Cliente: " + order.customer_name, card);
+      element("p", "Telefone: " + order.phone, card);
+      element("p", "Endereço: " + order.street + ", " +
+        order.address_number, card);
+      element("p", "Complemento: " + (order.complement || "-"), card);
+      element("p", "Localidade: " + order.locality, card);
+      element("p", "Referência: " + (order.reference || "-"), card);
+
+      element("h4", "Produtos:", card);
+
+      (order.order_items || []).forEach(item => {
+        element("p",
+          item.quantity + "x " + item.product_name +
+          " — " + money(item.unit_price), card);
+
+        (item.order_item_addons || []).forEach(addon => {
+          element("p",
+            "   + " + addon.quantity + "x " +
+            addon.addon_name + " — " + money(addon.unit_price),
+            card);
+        });
+      });
+
+      element("p", "Pagamento: " + order.payment_method, card);
+
+      if (order.change_for) {
+        element("p", "Troco para: " + money(order.change_for), card);
+      }
+
+      element("p", "Observações: " + (order.notes || "-"), card);
+      element("p", "Subtotal: " + money(order.subtotal), card);
+      element("p", "Entrega: " + money(order.delivery_fee), card);
+      element("h3", "TOTAL: " + money(order.total), card);
+
+      const status = element("select", undefined, card);
+      [
+        "Recebido",
+        "Em preparo",
+        "Pronto",
+        "Saiu para entrega",
+        "Concluído",
+        "Cancelado"
+      ].forEach(value => {
+        const option = element("option", value, status);
+        option.value = value;
+        option.selected = value === order.status;
+      });
+
+      const saveButton = element("button", "SALVAR STATUS", card);
+      saveButton.onclick = async () => {
+        saveButton.disabled = true;
+        const { error: updateError } = await db
+          .from("orders")
+          .update({ status: status.value })
+          .eq("id", order.id);
+
+        if (updateError) {
+          alert("Erro ao atualizar: " + updateError.message);
+          saveButton.disabled = false;
+          return;
+        }
+
+        alert("Status do pedido atualizado!");
+        saveButton.disabled = false;
+      };
+    });
+  }
+
+  showLogin();
+})();
+</script>
 </body>
 </html>
 
