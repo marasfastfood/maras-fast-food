@@ -122,6 +122,10 @@ footer{text-align:center;color:#ffc928;padding:25px}
 
 <script>
 const products = [
+["Combo 01","Combos",55],
+["Combo 02","Combos",67],
+["Combo 03","Combos",32],
+  
 ["X-Burguer","Lanches",22],
 ["Misto Calabresa","Lanches",23],
 ["X-Salada","Lanches",24],
@@ -1272,7 +1276,7 @@ async function showProducts() {
       card.appendChild(name);
 
       const category = document.createElement("select");
-      ["Lanches", "Pizzas", "Hot dogs", "Bebidas"].forEach(cat => {
+      ["Lanches", "Pizzas", "Hot dogs", "Bebidas", "Combos"].forEach(cat => {
         const option = document.createElement("option");
         option.value = cat;
         option.textContent = cat;
