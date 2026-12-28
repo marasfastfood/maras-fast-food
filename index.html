@@ -218,37 +218,26 @@ function renderProducts(){
   card.querySelector(".add").disabled = p[4] === false;
 card.querySelector(".add").style.background = p[4] === false ? "#777" : "";
 
-const addButton = card.querySelector(".add");
-
-addButton.onclick = () => {
+card.querySelector(".add").onclick=()=>{
   if (p[4] === false) return;
 
-  const selected = [];
+  const selected=[];
 
-  card.querySelectorAll(".extra-check:checked").forEach(c => {
+  card.querySelectorAll(".extra-check:checked").forEach(c=>{
     selected.push(extras[Number(c.dataset.index)]);
   });
 
-  addProduct(index, selected);
+  addProduct(index,selected);
 
-  card.querySelectorAll(".extra-check").forEach(c => {
-    c.checked = false;
+  card.querySelectorAll(".extra-check").forEach(c=>{
+    c.checked=false;
   });
-
-  addButton.textContent = "✓ ADICIONADO AO CARRINHO!";
-  addButton.style.background = "#28a745";
-  addButton.style.color = "#fff";
-  addButton.style.transform = "scale(0.96)";
-
-  setTimeout(() => {
-    addButton.textContent = "ADICIONAR";
-    addButton.style.background = "";
-    addButton.style.color = "";
-    addButton.style.transform = "";
-  }, 1500);
 };
 
 box.appendChild(card);
+});
+}
+   
 function addProduct(index,selected){
  const p=products[index];
  const key=index+"-"+selected.map(e=>e[0]).sort().join(",");
