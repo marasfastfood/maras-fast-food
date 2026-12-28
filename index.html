@@ -106,16 +106,19 @@ footer{text-align:center;color:#ffc928;padding:25px}
 </section>
 
 <section>
-<h2>Resumo do pedido</h2>
-<div class="panel">
-<div id="totals"></div>
-<button class="primary" onclick="reviewOrder()">REVISAR MEU PEDIDO</button>
-<div id="summary"></div>
-<p class="small">Esta versão ainda não transmite pedidos à loja. A conexão segura será ativada na próxima etapa.</p>
-</div>
+  <h2>Resumo do pedido</h2>
+  <div class="panel">
+    <div id="totals"></div>
+
+    <button
+      id="sendOrderButton"
+      class="primary"
+      onclick="submitOrder()"
+    >
+      ENVIAR PEDIDO À LOJA
+    </button>
+  </div>
 </section>
-</main>
-<footer>Mara's Fast Food</footer>
 
 <script>
 const products = [
@@ -374,10 +377,24 @@ async function submitOrder() {
     return;
   }
 
-  if (!document.getElementById("summary").textContent) {
-    alert("Primeiro revise seu pedido.");
+  const retirada =
+  document.getElementById("locality").value === "RETIRADA";
+
+const fields = ["customer", "phone", "locality", "payment"];
+
+if (!retirada) {
+  fields.push("street", "number");
+}
+
+for (const id of fields) {
+  if (!document.getElementById(id).value.trim()) {
+    alert(retirada
+      ? "Preencha nome, telefone e pagamento."
+      : "Preencha os dados do cliente, endereço, localidade e pagamento."
+    );
     return;
   }
+}
 
   const button = document.getElementById("sendOrderButton");
   button.disabled = true;
@@ -476,19 +493,6 @@ async function submitOrder() {
   }
 }
 
-const reviewButton = document.querySelector(
-  'button[onclick="reviewOrder()"]'
-);
-
-if (reviewButton) {
-  const sendButton = document.createElement("button");
-  sendButton.id = "sendOrderButton";
-  sendButton.className = "primary";
-  sendButton.style.marginTop = "12px";
-  sendButton.textContent = "ENVIAR PEDIDO À LOJA";
-  sendButton.onclick = submitOrder;
-  reviewButton.insertAdjacentElement("afterend", sendButton);
-}
 </script>
 <script>
 (function () {
