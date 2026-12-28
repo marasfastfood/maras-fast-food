@@ -293,7 +293,7 @@ function renderCart(){
   line.innerHTML=`<strong>${i.name}</strong>${extraText}<br>${money(i.price+i.extras.reduce((a,e)=>a+e[1],0))} cada`;
   const controls=document.createElement("div");
   const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>updateQty(i.key,-1);
-  const qty=document.createElement("span");qty.textContent=" ${i.qty} ";
+  const qty=document.createElement("span");qty.textContent=` ${i.qty} `;
   const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>updateQty(i.key,1);
   controls.append(minus,qty,plus);
   line.appendChild(controls);box.appendChild(line);
