@@ -1030,11 +1030,12 @@ printButton.onclick = () => {
   }
 
   body {
-    font-family: monospace;
-    width: 54mm;
-    margin: 0;
-    padding: 1mm;
-    font-size: 11px;
+  font-family: monospace;
+  width: 55mm;
+  margin: 0 auto;
+  padding: 1mm;
+  font-size: 14px;
+  box-sizing: border-box;
   }
 
   h2, h3, p {
@@ -1066,7 +1067,7 @@ printButton.onclick = () => {
 <p>${safe(new Date(order.created_at).toLocaleString("pt-BR"))}</p>
       </div>
       <div class="line"></div>
-      <p style="font-size:12px;"><strong>CLIENTE: ${safe(order.customer_name)}</strong></p>
+      <p style="font-size:16px;"><strong>CLIENTE: ${safe(order.customer_name)}</strong></p>
       <p>Telefone: ${safe(order.phone)}</p>
       ${order.locality === "Retirada no local"
   ? `<p style="font-size:18px;text-align:center;font-weight:bold;">
@@ -1077,7 +1078,7 @@ printButton.onclick = () => {
 }
       <p>Pagamento: ${safe(order.payment_method)}</p>
       <div class="line"></div>
-      <h3 style="font-size:12px; text-align:center;">** ITENS DO PEDIDO **</h3>
+      <h3 style="font-size:16px; text-align:center;">** ITENS DO PEDIDO **</h3>
       ${items}
       <div class="line"></div>
       <p>Subtotal: ${money(order.subtotal)}</p>
