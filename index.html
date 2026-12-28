@@ -187,7 +187,7 @@ let cart=[];
 function renderCategories(){
  const nav=document.getElementById("categories");
  nav.innerHTML="";
- ["Todos","Lanches","Pizzas","Hot dogs","Bebidas"].forEach(c=>{
+ ["Todos","Combos","Lanches","Pizzas","Hot dogs","Bebidas"].forEach(c=>{
   const b=document.createElement("button");
   b.textContent=c;
   b.className=c===category?"active":"";
