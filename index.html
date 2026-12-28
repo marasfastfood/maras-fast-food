@@ -228,7 +228,18 @@ card.querySelector(".add").onclick=()=>{
   });
 
   addProduct(index,selected);
+const botao = card.querySelector(".add");
 
+botao.textContent = "✓ ADICIONADO!";
+botao.style.background = "#28a745";
+botao.style.color = "#fff";
+
+setTimeout(() => {
+  botao.textContent = "ADICIONAR";
+  botao.style.background = "";
+  botao.style.color = "";
+}, 1500);
+  
   card.querySelectorAll(".extra-check").forEach(c=>{
     c.checked=false;
   });
