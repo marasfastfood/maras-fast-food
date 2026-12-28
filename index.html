@@ -1023,20 +1023,37 @@ printButton.onclick = () => {
     <head>
       <title>Comanda Mara's</title>
       <style>
-        body {
-          font-family: monospace;
-          width: 58mm;
-          margin: 0 auto;
-          padding: 3mm;
-          font-size: 12px;
-        }
-        h2, h3, p { margin: 5px 0; }
-        .center { text-align: center; }
-        .line {
-          border-top: 1px dashed #000;
-          margin: 8px 0;
-        }
-      </style>
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  body {
+    font-family: monospace;
+    width: 54mm;
+    margin: 0;
+    padding: 1mm;
+    font-size: 11px;
+  }
+
+  h2, h3, p {
+    margin: 2px 0;
+    padding: 0;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .line {
+    border-top: 1px dashed #000;
+    margin: 4px 0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+</style>
     </head>
     <body>
       <div class="center">
